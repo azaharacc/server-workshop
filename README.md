@@ -4,9 +4,10 @@
 
 Materiales necesarios
 
-Raspberry Pi
+- Raspberry Pi
 - Tarjeta microSD (mínimo 16GB)
 - Fuente de alimentación
+- Ordenador o dispositivo externo para manejar conexiones ssh
 
 (Opcional)
 - Teclado y mouse USB
