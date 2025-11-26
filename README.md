@@ -1,9 +1,24 @@
 # CONFIGURACIÓN SERVIDOR PORTABLE
 
-18.10.25. Taller [Tecnologías mínimas - Cómo tener un servidor y conseguir energía](https://www.tabakalera.eus/es/tecnologias-minimas/). Medialab Tabakalera (Donosti) 
+29.11.25. Taller Einxs [L'intangible a les mans: com muntar una servidora web portàtil](https://einxs.cat/servidora-web-azahara-cerezo). Hangar (Barcelona)
 
-Materiales necesarios
+18.10.25. Taller [Tecnologías mínimas - Cómo tener un servidor y conseguir energía](https://www.tabakalera.eus/es/tecnologias-minimas/). Medialab Tabakalera (Donosti)
 
+## Índice
+- [Materiales necesarios](#materiales-necesarios)
+- [Configuración sistema operativo](#sistema-operativo)
+- [Acceso local](#acceder-desde-red-local-con-ssh)
+- [Acceso remoto](#exponer-el-servidor-acceso-remoto)
+    
+    · Redirección de puertos en el router
+    
+    · Túnel con ngrok
+    
+    · Utilizando Tor
+
+- [Guardar red wifi](#guardar-datos-de-red-wifi)
+
+## Materiales necesarios
 - Raspberry Pi
 - Tarjeta microSD (mínimo 16GB)
 - Fuente de alimentación
@@ -13,16 +28,26 @@ Materiales necesarios
 - Teclado y mouse USB
 - Pantalla externa HDMI
 
+## Sistema operativo
 
-## Instalar sistema operativo
-
-Con [Raspberry Pi Imager](https://www.raspberrypi.com/software/).
+Instalación con [Raspberry Pi Imager](https://www.raspberrypi.com/software/).
 
 Opciones de configuración: habilitar ssh, configurar wifi, añadir usuario y password.
 
 
+## Abrir terminal
+
+Opciones para móvil Android y iPhone:
+
+[Juice SSH - Android](https://juicessh.com/)
+
+[Shelly SSH - iPhone](https://apps.apple.com/es/app/shelly-ssh-client/id989642999)
+
+
 ## Acceder desde red local con ssh:
-	
+
+Acceder con ssh usuario@nombreraspberry.local
+
 1. Configurar ip estática
 
 Comprobar la ip del router:
@@ -34,7 +59,7 @@ Editar la configuración de red:
 ```bash
 sudo nano /etc/dhcpcd.conf
 ```
-Añadir o modificar estas líneas (cambia static routers según la IP que devolvió ip route):
+Añadir o modificar estas líneas (cambia static ip_address según la IP que devolvió ip route):
 ```bash
 interface wlan0
 static ip_address=192.168.1.100/24
@@ -50,6 +75,10 @@ sudo reboot
 Comprobar la ip: 
 ```bash
 ip addr show wlan0
+``` 
+Conectarse por ip:
+```bash
+usuario@numerodeip
 ``` 
 
 2. Instalar lighttpd
@@ -119,6 +148,11 @@ wget https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-arm64.tgz
 ```bash
 tar -xvzf ngrok-v3-stable-linux-arm64.tgz
 ```
+Nota: si es W 1.1: 
+```bash
+wget -O ngrok-armv6.tgz "https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-arm.tgz"`
+tar -xvzf ngrok-armv6.tgz
+```
 
 3. Mover el binario a /usr/local/bin:
 ```bash
@@ -141,6 +175,9 @@ ngrok http 80
 ```
 
 Esto expondrá tu servidor web de Raspberry Pi al exterior a través de Ngrok.
+
+Comprobar url:
+`curl http://localhost:4040/api/tunnels`
 
 ### Hacer consistente el acceso remoto
 Cuando usamos Ngrok, la URL pública puede cambiar cada vez que reiniciamos el túnel.  
@@ -179,6 +216,8 @@ sudo nano /usr/local/bin/ngrok-start-notify.sh
 ```bash
 #!/bin/bash
 # Datos de tu bot de Telegram
+sleep 30
+
 TOKEN="xxx"
 CHAT_ID="xxx"
 
@@ -226,6 +265,25 @@ Añadir la línea al final:
 @reboot /usr/local/bin/ngrok-start-notify.sh
 ```
 
+Nota: si solo se quiere ejecutar automáticamente ngrok:
+```bash
+#!/bin/bash
+# Esperar a que la red esté lista
+sleep 30
+# Arrancar ngrok en segundo plano
+/usr/local/bin/ngrok http 80 --log=stdout > /tmp/ngrok.log 2>&1 &
+```
+Guardar y hacer cron:
+```bash
+sudo nano /usr/local/bin/ngrok-autostart.sh
+sudo chmod +x /usr/local/bin/ngrok-autostart.sh
+```
+```bash
+sudo crontab -e
+```
+```bash
+@reboot /usr/local/bin/ngrok-autostart.sh
+```
 
 ### c) Exponer el servidor mediante Tor
 
@@ -268,4 +326,20 @@ sudo cat /var/lib/tor/hidden_service/hostname
 ```bash
 sudo systemctl enable tor
 sudo systemctl status tor
+```
+
+
+## GUARDAR DATOS DE RED WIFI
+
+Para que la Raspberry se conecte automáticamente a otra red WiFi sin tener que usar monitor, teclado ni ssh inicial complejo:
+
+`sudo nano /etc/wpa_supplicant/wpa_supplicant.conf`
+
+Añadir al final:
+```bash
+network={
+  ssid="WiFiCasa"
+  psk="MiContraseña"
+  priority=1
+}
 ```
