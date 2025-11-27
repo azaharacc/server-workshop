@@ -34,6 +34,10 @@ Instalación con [Raspberry Pi Imager](https://www.raspberrypi.com/software/).
 
 Opciones de configuración: habilitar ssh, configurar wifi, añadir usuario y password.
 
+Nota: para desactivar escritorio:
+
+`sudo systemctl set-default multi-user.target`
+
 
 ## Abrir terminal
 
@@ -59,7 +63,7 @@ Editar la configuración de red:
 ```bash
 sudo nano /etc/dhcpcd.conf
 ```
-Añadir o modificar estas líneas (cambia static ip_address según la IP que devolvió ip route):
+Añadir o modificar estas líneas (cambia 192.168.1.100 según la IP que devolvió ip route):
 ```bash
 interface wlan0
 static ip_address=192.168.1.100/24
@@ -139,37 +143,37 @@ Tutorial recomendado: https://pimylifeup.com/raspberry-pi-port-forwarding/
 
 2. Descargar e instalar Ngrok
 
-1. Descargar el paquete:
+3. Descargar el paquete:
 
 ```bash
 wget https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-arm64.tgz
 ```
-2. Descomprimir
+4. Descomprimir
 ```bash
 tar -xvzf ngrok-v3-stable-linux-arm64.tgz
 ```
-Nota: si es W 1.1: 
+Nota: si es W 1.1 (o SO de 32): 
 ```bash
-wget -O ngrok-armv6.tgz "https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-arm.tgz"`
+wget -O ngrok-armv6.tgz "https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-arm.tgz"
 tar -xvzf ngrok-armv6.tgz
 ```
 
-3. Mover el binario a /usr/local/bin:
+5. Mover el binario a /usr/local/bin:
 ```bash
 sudo mv ngrok /usr/local/bin/
 ```
 
-4. Verificar la versión instalada:
+6. Verificar la versión instalada:
 ```bash
 ngrok version
 ```
 
-5. Configurar tu token de autenticación
+7. Configurar tu token de autenticación
 ```bash
 ngrok config add-authtoken TU_AUTH_TOKEN
 ```
 
-6. Abrir un túnel HTTP en el puerto 80
+8. Abrir un túnel HTTP en el puerto 80
 ```bash
 ngrok http 80
 ```
@@ -335,11 +339,16 @@ Para que la Raspberry se conecte automáticamente a otra red WiFi sin tener que 
 
 `sudo nano /etc/wpa_supplicant/wpa_supplicant.conf`
 
-Añadir al final:
+
 ```bash
+country=ES
+ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=netdev
+update_config=1
+
 network={
-  ssid="WiFiCasa"
-  psk="MiContraseña"
-  priority=1
+    ssid="NOMBRE_DE_TU_WIFI"
+    psk="CONTRASEÑA_DE_TU_WIFI"
+    key_mgmt=WPA-PSK
 }
+
 ```
